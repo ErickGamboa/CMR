@@ -25,12 +25,15 @@ import { Button } from "@/components/ui/button";
 export function BorrarFila({
   que,
   detalle,
+  consecuencia = "No se puede deshacer, y el paciente deja de verlo en la app.",
   onBorrar,
 }: {
   /** Qué se borra, para el título: "esta medición". */
   que: string;
   /** Cuál exactamente: la fecha, el nombre. */
   detalle: string;
+  /** Qué pasa después de borrar. Por defecto habla del paciente y la app. */
+  consecuencia?: string;
   onBorrar: () => Promise<{ error: string | null }>;
 }) {
   const [enCurso, empezar] = useTransition();
@@ -64,8 +67,7 @@ export function BorrarFila({
           <AlertDialogHeader>
             <AlertDialogTitle>¿Borrar {que}?</AlertDialogTitle>
             <AlertDialogDescription className="leading-relaxed">
-              {detalle}. No se puede deshacer, y el paciente deja de verlo en la
-              app.
+              {detalle}. {consecuencia}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

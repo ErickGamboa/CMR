@@ -67,6 +67,12 @@ function Cabecera({ doctor }: { doctor: Doctor }) {
           >
             Pacientes
           </Link>
+          <Link
+            href="/doctores"
+            className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-primary"
+          >
+            Doctores
+          </Link>
         </nav>
 
         <div className="ml-auto">
