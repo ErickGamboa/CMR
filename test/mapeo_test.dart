@@ -118,7 +118,7 @@ void main() {
 
       expect(find.widgetWithText(AppBar, 'Mapeo'), findsOneWidget);
       expect(find.text('Presión arterial'), findsOneWidget);
-      expect(find.text('Glisemia'), findsOneWidget);
+      expect(find.text('Glicemia'), findsOneWidget);
 
       expect(find.text('En ayunas'), findsOneWidget);
       expect(find.text('*'), findsOneWidget);
@@ -224,6 +224,40 @@ void main() {
         find.widgetWithText(TextField, 'En ayunas'),
       );
       expect(campo.controller!.text, isEmpty);
+    });
+
+    testWidgets('Editar en un registro anterior lo carga para corregirlo', (
+      tester,
+    ) async {
+      final ayer = _hoy.subtract(const Duration(days: 3));
+      final fuente = _FuenteFalsa([
+        RegistroMapeo(
+          fecha: ayer,
+          valores: const {MomentoMapeo.ayunas: '175/87'},
+        ),
+      ]);
+      await _abrir(tester, fuente);
+
+      await tester.scrollUntilVisible(
+        find.text('Editar'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Editar'));
+      await tester.pumpAndSettle();
+
+      final campo = find.widgetWithText(TextField, 'En ayunas');
+      expect(tester.widget<TextField>(campo).controller!.text, '175/87');
+
+      await tester.enterText(campo, '125/87');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+      await tester.pumpAndSettle();
+
+      expect(
+        fuente.deDia(TipoMapeo.presion, ayer)!.valorDe(MomentoMapeo.ayunas),
+        '125/87',
+      );
     });
 
     testWidgets('no se puede adelantar más allá de hoy', (tester) async {

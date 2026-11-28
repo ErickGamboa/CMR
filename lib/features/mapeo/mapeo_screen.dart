@@ -93,6 +93,12 @@ class _PestanaState extends State<_Pestana> with AutomaticKeepAliveClientMixin {
   bool _sucio = false;
   bool _guardando = false;
 
+  /// Para subir al formulario al editar un día del historial: el historial
+  /// queda debajo, y sin esto el día se cargaba arriba, fuera de la vista, y
+  /// parecía que tocar el registro no hacía nada.
+  final _desplazamiento = ScrollController();
+  final _primerCampo = FocusNode();
+
   /// Ya hubo un historial que mostrar. Al refrescar se sigue viendo ese, sin
   /// parpadear, hasta que llegue el nuevo.
   bool _cargado = false;
@@ -144,6 +150,8 @@ class _PestanaState extends State<_Pestana> with AutomaticKeepAliveClientMixin {
   @override
   void dispose() {
     widget.control.removeListener(_alPedirRecarga);
+    _desplazamiento.dispose();
+    _primerCampo.dispose();
     for (final c in _campos.values) {
       c.dispose();
     }
@@ -175,6 +183,24 @@ class _PestanaState extends State<_Pestana> with AutomaticKeepAliveClientMixin {
       _dia = RegistroMapeo.soloDia(dia);
       _mostrar(_dia);
     });
+  }
+
+  /// Abre un día del historial para corregirlo: lo carga arriba, sube hasta
+  /// el formulario y deja el cursor en el primer campo.
+  Future<void> _editar(DateTime dia) async {
+    await _irA(dia);
+    if (!mounted || !RegistroMapeo.mismoDia(dia, _dia)) return;
+
+    if (_desplazamiento.hasClients) {
+      await _desplazamiento.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+    if (!mounted) return;
+    _primerCampo.requestFocus();
+    _avisar('Editando el ${formatearFechaCorta(dia)}. Cambia y toca Guardar.');
   }
 
   /// Antes de cambiar de día, qué hacer con lo que quedó escrito. Devuelve
@@ -296,6 +322,7 @@ class _PestanaState extends State<_Pestana> with AutomaticKeepAliveClientMixin {
           ..sort((a, b) => b.fecha.compareTo(a.fecha));
 
         return ListView(
+          controller: _desplazamiento,
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
           children: [
@@ -304,6 +331,9 @@ class _PestanaState extends State<_Pestana> with AutomaticKeepAliveClientMixin {
             for (final momento in MomentoMapeo.values) ...[
               _Campo(
                 controlador: _campos[momento]!,
+                foco: momento == MomentoMapeo.values.first
+                    ? _primerCampo
+                    : null,
                 momento: momento,
                 tipo: widget.tipo,
                 onCambio: () {
@@ -324,7 +354,7 @@ class _PestanaState extends State<_Pestana> with AutomaticKeepAliveClientMixin {
                   : const Text('Guardar'),
             ),
             const SizedBox(height: 28),
-            _Historial(registros: historial, diaActual: _dia, onAbrir: _irA),
+            _Historial(registros: historial, diaActual: _dia, onAbrir: _editar),
           ],
         );
       },
@@ -426,17 +456,20 @@ class _Campo extends StatelessWidget {
     required this.momento,
     required this.tipo,
     required this.onCambio,
+    this.foco,
   });
 
   final TextEditingController controlador;
   final MomentoMapeo momento;
   final TipoMapeo tipo;
   final VoidCallback onCambio;
+  final FocusNode? foco;
 
   @override
   Widget build(BuildContext context) {
     return TextField(
       controller: controlador,
+      focusNode: foco,
       onChanged: (_) => onCambio(),
       textInputAction: TextInputAction.next,
       textCapitalization: TextCapitalization.sentences,
@@ -480,6 +513,13 @@ class _Historial extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Registros anteriores', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 2),
+        Text(
+          'Si anotaste algo mal, toca Editar en ese día.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
         const SizedBox(height: 8),
         for (final r in registros)
           Card(
@@ -495,13 +535,28 @@ class _Historial extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      formatearFechaCorta(r.fecha),
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            formatearFechaCorta(r.fecha),
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => onAbrir(r.fecha),
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          label: const Text('Editar'),
+                          style: TextButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 2),
                     for (final m in MomentoMapeo.values)
                       if (r.valorDe(m).isNotEmpty)
                         Padding(

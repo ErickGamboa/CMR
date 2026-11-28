@@ -75,7 +75,7 @@ suplementos, péptidos, medicamentos, plan de alimentación y mapeo van por
 de suplementos y los videos son catálogo público: el mismo para todos.
 
 La app **solo lee**, con dos excepciones que el paciente sí escribe: el mapeo
-(su presión y su glisemia) y, cuando se conecte, sus favoritos del libro.
+(su presión y su glicemia) y, cuando se conecte, sus favoritos del libro.
 
 Scripts que el doctor corre a mano hasta que el sitio admin los reemplace:
 

@@ -64,7 +64,7 @@ export function Interruptor({
 
       <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
         {habilitado
-          ? "El paciente ve la ficha de Mapeo en su Home y puede anotar su presión y su glisemia."
+          ? "El paciente ve la ficha de Mapeo en su Home y puede anotar su presión y su glicemia."
           : "El paciente no ve la ficha de Mapeo. Lo que ya haya anotado se conserva y vuelve a aparecer si lo habilitás."}
       </p>
 

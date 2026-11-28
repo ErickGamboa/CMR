@@ -21,7 +21,7 @@ const MOMENTOS = [
 
 const TIPOS = [
   { valor: "presion", titulo: "Presión arterial" },
-  { valor: "glisemia", titulo: "Glisemia" },
+  { valor: "glisemia", titulo: "Glicemia" },
 ] as const;
 
 export default async function PasoMapeo({

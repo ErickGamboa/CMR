@@ -5,7 +5,7 @@ enum TipoMapeo {
     etiqueta: 'Presión arterial',
     ejemplo: 'ej. 120/80',
   ),
-  glisemia(valor: 'glisemia', etiqueta: 'Glisemia', ejemplo: 'ej. 95 mg/dL');
+  glisemia(valor: 'glisemia', etiqueta: 'Glicemia', ejemplo: 'ej. 95 mg/dL');
 
   const TipoMapeo({
     required this.valor,

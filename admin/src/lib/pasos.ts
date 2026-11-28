@@ -68,7 +68,7 @@ export const PASOS: Paso[] = [
   {
     clave: "mapeo",
     titulo: "Mapeo",
-    detalle: "Presión y glisemia que anota el paciente.",
+    detalle: "Presión y glicemia que anota el paciente.",
     tabla: "mapeo_registros",
   },
   {
